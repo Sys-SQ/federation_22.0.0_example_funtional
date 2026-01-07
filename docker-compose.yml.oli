@@ -1,0 +1,35 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0.0
+    container_name: keycloak-22.0.0
+    environment:
+      - DB_VENDOR=postgres
+      - DB_ADDR=keycloak-db
+      - DB_DATABASE=keycloak
+      - DB_USER=keycloak
+      - DB_PASSWORD=keycloakpassword
+      - KEYCLOAK_USER=admin
+      - KEYCLOAK_PASSWORD=admin
+      - PROXY_ADDRESS_FORWARDING=true
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - JAVA_OPTS_APPEND=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+
+      # Variables para tu provider
+      - DB_URL=jdbc:postgresql://postgres16-psg:5432/oauth2-mv
+      - DB_USER=dennis
+      - DB_PASSWORD=saravia
+
+    ports:
+      - "8081:8080"
+      - "5005:5005"
+    volumes:
+      - ./keycloak-providers:/opt/keycloak/providers
+    entrypoint: ["/opt/keycloak/bin/kc.sh", "start-dev"]
+    networks:
+      - db_network
+
+networks:
+  db_network:
+    driver: bridge
+
